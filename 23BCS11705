@@ -1,0 +1,87 @@
+//7.2 EXPERIMENT
+
+const express = require("express");
+const bodyParser = require("body-parser");
+const mongoose = require("mongoose");
+const path = require("path");
+
+const studentRoutes = require("./routes/studentRoutes");
+const connectDB = require("./config/db");
+
+const app = express();
+
+// Middleware
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// Connect to MongoDB
+connectDB();
+
+// Routes
+app.use("/students", studentRoutes);
+
+// Serve frontend
+app.use(express.static(path.join(__dirname, "views")));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "index.html"));
+});
+
+// Start Server
+const PORT = 3000;
+app.listen(PORT, () => console.log(🚀 Server running at http://localhost:${PORT}));
+const Student = require("../models/studentModel");
+
+// 🟢 Create Student
+exports.createStudent = async (req, res) => {
+  try {
+    const student = new Student(req.body);
+    await student.save();
+    res.status(201).json({ message: "Student added successfully", student });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// 📜 Get All Students
+exports.getAllStudents = async (req, res) => {
+  try {
+    const students = await Student.find();
+    res.json(students);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// 🔍 Get One Student
+exports.getStudentById = async (req, res) => {
+  try {
+    const student = await Student.findById(req.params.id);
+    if (!student) return res.status(404).json({ message: "Student not found" });
+    res.json(student);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// ✏ Update Student
+exports.updateStudent = async (req, res) => {
+  try {
+    const updated = await Student.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!updated) return res.status(404).json({ message: "Student not found" });
+    res.json({ message: "Student updated successfully", updated });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// ❌ Delete Student
+exports.deleteStudent = async (req, res) => {
+  try {
+    const deleted = await Student.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ message: "Student not found" });
+    res.json({ message: "Student deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
